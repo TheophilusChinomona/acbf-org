@@ -27,6 +27,7 @@ const DynamicPage = lazy(() => import('./pages/DynamicPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const TestAuth = lazy(() => import('./pages/TestAuth'));
 const Awards = lazy(() => import('./pages/Awards'));
+const DubaiSummit = lazy(() => import('./pages/DubaiSummit'));
 
 // Auth pages
 const Register = lazy(() => import('./pages/auth/Register'));
@@ -57,6 +58,7 @@ function PublicRoutes() {
         <Route path="/members/:slug" element={<MemberItem />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/awards" element={<Awards />} />
+        <Route path="/dubai-summit" element={<DubaiSummit />} />
         <Route path="/search" element={<Search />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-of-service" element={<TermsOfService />} />

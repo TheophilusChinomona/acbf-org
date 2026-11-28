@@ -33,6 +33,7 @@ const staticRoutes = [
   { url: 'blog', priority: '0.9', changefreq: 'daily' },
   { url: 'portfolio', priority: '0.9', changefreq: 'weekly' },
   { url: 'contact', priority: '0.8', changefreq: 'monthly' },
+  { url: 'dubai-summit', priority: '0.8', changefreq: 'weekly' },
   { url: 'privacy-policy', priority: '0.5', changefreq: 'yearly' },
   { url: 'terms-of-service', priority: '0.5', changefreq: 'yearly' },
 ];

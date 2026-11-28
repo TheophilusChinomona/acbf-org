@@ -41,7 +41,9 @@ describe(
     async function seed() {
       await competition().set({
         isOpen: true,
-        closesAt: admin.firestore.Timestamp.fromMillis(Date.parse('2026-11-19T14:00:00Z')),
+        // Relative to the real clock: the server checks votes against Date.now(), so a
+        // fixed date makes this test fail once that date has passed.
+        closesAt: admin.firestore.Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000),
       });
       await competition().collection('categories').doc(CATEGORY_ID).set({
         id: CATEGORY_ID,

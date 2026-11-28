@@ -23,6 +23,7 @@ const net = require('node:net');
 
 const { ERROR_CODES } = require('../errors');
 const policy = require('../awards/policy');
+const { ALLOWED_INTEREST_FIELDS } = require('../events/interest');
 const { MESSAGES, UNEXPECTED_MESSAGE, sendData, sendError, sendServiceError } = require('./errors');
 
 const JSON_CONTENT_TYPE = 'application/json';
@@ -57,6 +58,13 @@ const ROUTES = Object.freeze([
   },
   {
     method: 'POST',
+    path: '/api/v1/events/interest',
+    kind: 'interest',
+    fields: ALLOWED_INTEREST_FIELDS,
+    requiresClientIp: true,
+  },
+  {
+    method: 'POST',
     path: '/api/v1/admin/invitations/lookup',
     kind: 'lookup',
     fields: Object.freeze(['token']),
@@ -72,6 +80,7 @@ const ROUTES = Object.freeze([
   { method: 'GET', path: '/api/v1/awards/catalogue', kind: 'catalogue' },
   { method: 'GET', path: '/api/v1/admin/awards/results', kind: 'adminResults' },
   { method: 'GET', path: '/api/v1/admin/awards/votes', kind: 'adminVotes' },
+  { method: 'GET', path: '/api/v1/admin/events/interest', kind: 'adminInterest' },
 ]);
 
 const ROUTES_BY_KEY = new Map(ROUTES.map((route) => [`${route.method} ${route.path}`, route]));
@@ -242,13 +251,18 @@ async function handleRequest(req, res, settings) {
     return;
   }
 
-  if (route.kind === 'adminResults' || route.kind === 'adminVotes') {
-    // Private totals, and the private per-vote export (which carries voter names
-    // and emails): a Firebase ID token in the Authorization header is required
-    // and checked by the reader. A bearer token is not sent automatically by
-    // browsers, so there is no cross-site request exposure.
-    const reader =
-      route.kind === 'adminVotes' ? settings.readAdminVotes : settings.readAdminResults;
+  if (route.kind === 'adminResults' || route.kind === 'adminVotes' || route.kind === 'adminInterest') {
+    // Private totals, the private per-vote export (which carries voter names
+    // and emails) and event interest registrations: a Firebase ID token in the
+    // Authorization header is required and checked by the reader. A bearer token
+    // is not sent automatically by browsers, so there is no cross-site request
+    // exposure.
+    const ADMIN_READERS = {
+      adminResults: [settings.readAdminResults, 'admin results'],
+      adminVotes: [settings.readAdminVotes, 'admin votes'],
+      adminInterest: [settings.readAdminInterest, 'admin interest'],
+    };
+    const [reader, readerContext] = ADMIN_READERS[route.kind];
     if (typeof reader !== 'function') {
       sendError(res, 404, ERROR_CODES.NOT_FOUND, MESSAGES.notFound);
       return;
@@ -265,7 +279,7 @@ async function handleRequest(req, res, settings) {
       );
       sendData(res, 200, results);
     } catch (error) {
-      sendServiceError(res, error, { context: route.kind === 'adminVotes' ? 'admin votes' : 'admin results' });
+      sendServiceError(res, error, { context: readerContext });
     }
     return;
   }
@@ -323,6 +337,15 @@ async function handleRequest(req, res, settings) {
         return;
       }
       result = await withTimeout(Promise.resolve(send(body.value, { clientIp })), settings.handlerTimeoutMs);
+    } else if (route.kind === 'interest') {
+      if (typeof settings.registerInterest !== 'function') {
+        sendError(res, 404, ERROR_CODES.NOT_FOUND, MESSAGES.notFound);
+        return;
+      }
+      result = await withTimeout(
+        Promise.resolve(settings.registerInterest(body.value, { clientIp })),
+        settings.handlerTimeoutMs,
+      );
     } else if (route.kind === 'lookup') {
       result = await withTimeout(
         Promise.resolve(settings.lookupInvitation(body.value)),
@@ -367,6 +390,8 @@ function createApiServer(options = {}) {
     readCatalogue,
     readAdminResults,
     readAdminVotes,
+    readAdminInterest,
+    registerInterest,
     sendContact,
     sendMembership,
     allowedOrigin,
@@ -399,6 +424,8 @@ function createApiServer(options = {}) {
     readCatalogue,
     readAdminResults,
     readAdminVotes,
+    readAdminInterest,
+    registerInterest,
     sendContact,
     sendMembership,
     allowedOrigin,
