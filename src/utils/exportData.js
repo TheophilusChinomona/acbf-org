@@ -298,6 +298,25 @@ export function exportAwardsResults(data, filename) {
  * @param {{categories: Array, nominees: Array, votes: Array}} data
  * @param {string} [filename]
  */
+/**
+ * Export "register your interest" sign-ups for an event (e.g. the Dubai summit).
+ * Contains personal details: names, emails and phone numbers.
+ *
+ * @param {Array<{firstName: string, surname: string, email: string, phone: string|null, createdAt: number}>} registrations
+ * @param {string} [filename]
+ */
+export function exportEventInterest(registrations, filename) {
+  const rows = (registrations ?? []).map((row) => ({
+    Name: row.firstName,
+    Surname: row.surname,
+    Email: row.email,
+    Phone: row.phone ?? '',
+    'Registered at': row.createdAt ? format(new Date(row.createdAt), 'yyyy-MM-dd HH:mm') : '',
+  }));
+  const stamp = format(new Date(), 'yyyy-MM-dd');
+  return exportToExcel(rows, filename ?? `dubai-summit-interest-${stamp}`, 'Registrations');
+}
+
 export function exportAwardsVotes(data, filename) {
   const rows = prepareAwardsVotes(data);
   const stamp = format(new Date(), 'yyyy-MM-dd');

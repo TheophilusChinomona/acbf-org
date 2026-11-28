@@ -43,10 +43,13 @@ jobs:
           src/lib
           src/hooks/useAwardsVoting.js
           src/hooks/useAdminInvitations.js
+          src/hooks/useEventInterest.js
+          src/pages/DubaiSummit.jsx
           functions/src/notifications
           functions/src/api
           functions/src/awards
           functions/src/admin
+          functions/src/events
           functions/src/errors.js
           functions/test
 

@@ -24,6 +24,8 @@ export const API_PATHS = Object.freeze({
   adminVotes: '/api/v1/admin/awards/votes',
   notifyContact: '/api/v1/notify/contact',
   notifyMembership: '/api/v1/notify/membership',
+  eventInterest: '/api/v1/events/interest',
+  adminEventInterest: '/api/v1/admin/events/interest',
   lookupInvitation: '/api/v1/admin/invitations/lookup',
   acceptInvitation: '/api/v1/admin/invitations/accept',
 });

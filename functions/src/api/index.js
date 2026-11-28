@@ -26,6 +26,7 @@ const { DomainError, ERROR_CODES } = require('../errors');
 const { createResendMailer } = require('../notifications/mailer');
 const { createNotifications } = require('../notifications');
 const { createSqliteVoteStore, createCatalogueSource } = require('../awards/sqliteStore');
+const { createInterestStore } = require('../events/interest');
 
 const READINESS_TIMEOUT_MS = 3_000;
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -106,6 +107,8 @@ async function main({ env = process.env, logger = console } = {}) {
   let readCatalogue;
   let readAdminResults;
   let readAdminVotes;
+  let readAdminInterest;
+  let registerInterest;
   const storePath = (env.AWARDS_STORE_PATH || '').trim();
   if (storePath !== '') {
     const cataloguePath =
@@ -134,7 +137,7 @@ async function main({ env = process.env, logger = console } = {}) {
         if (email === '' || !adminEmails.has(email)) {
           throw new DomainError(
             ERROR_CODES.PERMISSION_DENIED,
-            'Your account is not authorised to view award results.',
+            'Your account is not authorised to view this admin data.',
           );
         }
       };
@@ -145,6 +148,13 @@ async function main({ env = process.env, logger = console } = {}) {
       readAdminVotes = async (idToken) => {
         await authoriseAdmin(idToken);
         return { ...store.results(), votes: store.votes() };
+      };
+      // Event "register your interest" sign-ups share the same SQLite file.
+      const interest = createInterestStore({ path: storePath });
+      registerInterest = interest.registerInterest;
+      readAdminInterest = async (idToken) => {
+        await authoriseAdmin(idToken);
+        return { registrations: interest.list() };
       };
       readCatalogue = () => {
         const loaded = catalogue.get();
@@ -184,6 +194,8 @@ async function main({ env = process.env, logger = console } = {}) {
     readCatalogue,
     readAdminResults,
     readAdminVotes,
+    readAdminInterest,
+    registerInterest,
     lookupInvitation: createGetAdminInvitation({ db, now: Date.now }),
     acceptInvitation: createAcceptAdminInvitation({ db, auth, now: Date.now }),
     readiness,
