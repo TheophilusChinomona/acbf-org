@@ -8,6 +8,7 @@ import {
   Pagination,
   BlogSidebar,
   SearchForm,
+  UpcomingEventBanner,
 } from '../components/blog';
 import {
   usePosts,
@@ -194,6 +195,9 @@ export default function Blog() {
                 )}
               </div>
             )}
+
+            {/* Featured upcoming event (Dubai summit) */}
+            {(!hasActiveFilters || categoryFilter === 'Events') && <UpcomingEventBanner />}
 
             {/* Posts Grid */}
             {paginatedPosts.length > 0 ? (
