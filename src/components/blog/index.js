@@ -11,3 +11,4 @@ export { default as PostGridStyle5 } from './PostGridStyle5';
 export { default as PostGridStyle6 } from './PostGridStyle6';
 export { default as PostGridStyle7 } from './PostGridStyle7';
 
+export { default as UpcomingEventBanner } from './UpcomingEventBanner';
