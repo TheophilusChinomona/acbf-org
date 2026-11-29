@@ -11,6 +11,7 @@ import FilterBar from '../../components/admin/FilterBar';
 import AdminNavBar from '../../components/admin/AdminNavBar';
 import ExportButton from '../../components/admin/ExportButton';
 import AwardsVotingPanel from '../../components/admin/AwardsVotingPanel';
+import EventInterestPanel from '../../components/admin/EventInterestPanel';
 import { 
   FiLogOut, 
   FiUser, 
@@ -26,6 +27,7 @@ import {
   FiAlertTriangle,
   FiSearch,
   FiBarChart2,
+  FiGlobe,
 } from 'react-icons/fi';
 import Button from '../../components/common/Button';
 import toast from 'react-hot-toast';
@@ -57,7 +59,7 @@ export default function AdminDashboard() {
     rejectMember,
   } = useMemberManagement({ listenToPendingMembers: true });
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('contact'); // 'contact', 'membership', 'awards', 'voting', 'memberApprovals'
+  const [activeTab, setActiveTab] = useState('contact'); // 'contact', 'membership', 'awards', 'voting', 'dubaiSummit', 'memberApprovals'
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [showArchived, setShowArchived] = useState(false); // Toggle between active and archived view
   const [filters, setFilters] = useState({
@@ -72,6 +74,7 @@ export default function AdminDashboard() {
   const membershipTabRef = useRef(null);
   const awardsTabRef = useRef(null);
   const votingTabRef = useRef(null);
+  const dubaiSummitTabRef = useRef(null);
   const adminTabRef = useRef(null);
   const memberApprovalsTabRef = useRef(null);
   const [memberActionLoadingId, setMemberActionLoadingId] = useState(null);
@@ -96,6 +99,8 @@ export default function AdminDashboard() {
         tabRef = awardsTabRef.current;
       } else if (tab === 'voting') {
         tabRef = votingTabRef.current;
+      } else if (tab === 'dubaiSummit') {
+        tabRef = dubaiSummitTabRef.current;
       } else if (tab === 'memberApprovals') {
         tabRef = memberApprovalsTabRef.current;
       }
@@ -122,6 +127,8 @@ export default function AdminDashboard() {
         tabRef = awardsTabRef.current;
       } else if (activeTab === 'voting') {
         tabRef = votingTabRef.current;
+      } else if (activeTab === 'dubaiSummit') {
+        tabRef = dubaiSummitTabRef.current;
       } else if (activeTab === 'memberApprovals') {
         tabRef = memberApprovalsTabRef.current;
       }
@@ -797,6 +804,23 @@ export default function AdminDashboard() {
                     <span>Voting Results</span>
                   </div>
                 </button>
+                <button
+                  ref={dubaiSummitTabRef}
+                  onClick={() => handleTabChange('dubaiSummit')}
+                  className={`
+                    px-4 py-2 md:px-6 md:py-3 text-sm font-medium border-b-2 transition-colors min-h-[44px] md:min-h-0
+                    ${
+                      activeTab === 'dubaiSummit'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }
+                  `}
+                >
+                  <div className="flex items-center gap-2 whitespace-nowrap">
+                    <FiGlobe className="w-4 h-4" />
+                    <span>Dubai Summit</span>
+                  </div>
+                </button>
                 {isSuperAdmin && (
                   <>
                     <button
@@ -1048,6 +1072,8 @@ export default function AdminDashboard() {
                   </div>
                 ) : activeTab === 'voting' ? (
                   <AwardsVotingPanel />
+                ) : activeTab === 'dubaiSummit' ? (
+                  <EventInterestPanel />
                 ) : activeTab === 'awards' ? (
                   <div>
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
