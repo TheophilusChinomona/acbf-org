@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { auth } from '../lib/firebase';
 import { API_PATHS, getBackendApi, postBackendApi } from '../lib/backendApi';
 
@@ -58,6 +58,51 @@ export async function fetchAdminEventInterest() {
     headers: { authorization: `Bearer ${token}` },
   });
   return data.registrations ?? [];
+}
+
+const ADMIN_REFRESH_MS = 30_000;
+
+/**
+ * Live list of interest registrations for the admin dashboard. Refreshes every
+ * 30 seconds while mounted, and on demand via `refresh()`.
+ */
+export function useAdminEventInterest() {
+  const [registrations, setRegistrations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  const load = useCallback(async ({ manual = false } = {}) => {
+    if (manual) setRefreshing(true);
+    try {
+      const rows = await fetchAdminEventInterest();
+      setRegistrations([...rows].sort((a, b) => b.createdAt - a.createdAt));
+      setLastUpdated(new Date());
+      setError(null);
+    } catch (loadError) {
+      console.error('Failed to load interest registrations:', loadError);
+      setError(loadError.message || 'Could not load registrations.');
+    } finally {
+      setLoading(false);
+      if (manual) setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, ADMIN_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [load]);
+
+  return {
+    registrations,
+    loading,
+    refreshing,
+    error,
+    lastUpdated,
+    refresh: () => load({ manual: true }),
+  };
 }
 
 export default useEventInterest;

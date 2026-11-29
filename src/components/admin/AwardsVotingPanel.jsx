@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { FiBarChart2, FiDownload, FiLoader, FiUsers } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { fetchAdminVotes, useAwardsResults } from '../../hooks/useAwardsResults';
-import { fetchAdminEventInterest } from '../../hooks/useEventInterest';
-import { exportAwardsResults, exportAwardsVotes, exportEventInterest } from '../../utils/exportData';
+import { exportAwardsResults, exportAwardsVotes } from '../../utils/exportData';
 import {
   categoriesWithCounts,
   nomineeDisplayName,
@@ -15,20 +14,6 @@ export default function AwardsVotingPanel() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [confirmingVotesExport, setConfirmingVotesExport] = useState(false);
   const [exportingVotes, setExportingVotes] = useState(false);
-  const [exportingInterest, setExportingInterest] = useState(false);
-
-  const handleExportInterest = async () => {
-    setExportingInterest(true);
-    try {
-      const registrations = await fetchAdminEventInterest();
-      exportEventInterest(registrations);
-      toast.success(`Exported ${registrations.length} Dubai summit registrations.`);
-    } catch (exportError) {
-      toast.error(exportError.message || 'Could not export registrations.');
-    } finally {
-      setExportingInterest(false);
-    }
-  };
 
   const handleExportResults = () => {
     try {
@@ -164,15 +149,6 @@ export default function AwardsVotingPanel() {
           >
             <FiDownload aria-hidden="true" />
             Export all votes with voter details (Excel)
-          </button>
-          <button
-            type="button"
-            onClick={handleExportInterest}
-            disabled={exportingInterest}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
-          >
-            <FiDownload aria-hidden="true" />
-            {exportingInterest ? 'Preparing…' : 'Export Dubai summit interest (Excel)'}
           </button>
         </div>
         {confirmingVotesExport && (
