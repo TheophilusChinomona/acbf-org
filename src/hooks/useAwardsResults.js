@@ -7,7 +7,7 @@ const REFRESH_MS = 15_000;
 
 /**
  * Fetch every accepted vote, including optional voter names and emails, for the
- * admin export. Only an account on the API's admin allow-list is served; anyone
+ * admin export. Only an approved admin is served; anyone
  * else gets an explicit error. Called on demand, never polled.
  */
 export async function fetchAdminVotes() {

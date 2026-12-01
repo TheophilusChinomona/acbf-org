@@ -21,6 +21,7 @@ const { loadApiConfig, ApiConfigError } = require('./config');
 const { createApiServer, withTimeout } = require('./app');
 const { createCastAwardVote } = require('../awards/voting');
 const { createGetAdminInvitation, createAcceptAdminInvitation } = require('../admin/invitations');
+const { createAdminAuthoriser, parseAdminEmails } = require('../admin/authorise');
 const policy = require('../awards/policy');
 const { DomainError, ERROR_CODES } = require('../errors');
 const { createResendMailer } = require('../notifications/mailer');
@@ -118,29 +119,13 @@ async function main({ env = process.env, logger = console } = {}) {
       const store = createSqliteVoteStore({ path: storePath, catalogue });
       castVote = store.castAwardVote;
       readiness = async () => store.readiness();
-      // Admins are identified by a verified Firebase sign-in token and an email
-      // allow-list, so this works even when Firestore is unavailable.
-      const adminEmails = new Set(
-        (env.AWARDS_ADMIN_EMAILS || '')
-          .split(',')
-          .map((email) => email.trim().toLowerCase())
-          .filter(Boolean),
-      );
-      const authoriseAdmin = async (idToken) => {
-        let decoded;
-        try {
-          decoded = await auth.verifyIdToken(idToken);
-        } catch {
-          throw new DomainError(ERROR_CODES.UNAUTHENTICATED, 'Your session has expired. Sign in again.');
-        }
-        const email = String(decoded.email || '').trim().toLowerCase();
-        if (email === '' || !adminEmails.has(email)) {
-          throw new DomainError(
-            ERROR_CODES.PERMISSION_DENIED,
-            'Your account is not authorised to view this admin data.',
-          );
-        }
-      };
+      // Admins are anyone approved in the dashboard (approved_admins), the super
+      // admin, or an email in AWARDS_ADMIN_EMAILS (which needs no Firestore read).
+      const authoriseAdmin = createAdminAuthoriser({
+        auth,
+        db,
+        adminEmails: parseAdminEmails(env.AWARDS_ADMIN_EMAILS),
+      });
       readAdminResults = async (idToken) => {
         await authoriseAdmin(idToken);
         return store.results();

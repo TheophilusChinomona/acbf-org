@@ -695,8 +695,8 @@ export default function AdminDashboard() {
 
           {/* Tabs Navigation */}
           <div className="mb-4 md:mb-6">
-            <div ref={tabNavRef} className="border-b border-gray-200 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
-              <nav className="flex gap-2 flex-nowrap min-w-max md:min-w-0" aria-label="Tabs">
+            <div ref={tabNavRef} className="border-b border-gray-200 overflow-x-auto md:overflow-visible -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
+              <nav className="flex gap-x-2 flex-nowrap min-w-max md:min-w-0 md:flex-wrap" aria-label="Tabs">
                 <button
                   ref={contactTabRef}
                   onClick={() => handleTabChange('contact')}

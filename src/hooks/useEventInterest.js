@@ -46,7 +46,7 @@ export function useEventInterest(eventId = DUBAI_SUMMIT_EVENT_ID) {
 
 /**
  * Every interest registration for the admin export. Only accounts on the API's
- * admin allow-list (AWARDS_ADMIN_EMAILS) are served.
+ * approved admins (or AWARDS_ADMIN_EMAILS accounts) are served.
  */
 export async function fetchAdminEventInterest() {
   const user = auth.currentUser;

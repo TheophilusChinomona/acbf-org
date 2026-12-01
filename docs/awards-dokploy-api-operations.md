@@ -325,10 +325,18 @@ votes still in the `-wal` file and produces an empty backup) and never delete th
 
 The admin results panel reads `GET /api/v1/admin/awards/results`, which returns
 per-nominee totals (never voter details) from the SQLite store. The caller's
-Firebase sign-in token is verified in the API, and the email must appear in
-`AWARDS_ADMIN_EMAILS` (comma-separated, set in Dokploy). This does not read
-Firestore, so it works while Firestore is unavailable. If the variable is empty,
-every caller gets `403`. After changing it, redeploy `api`.
+Firebase sign-in token is verified in the API (`functions/src/admin/authorise.js`).
+The caller is authorised if any of these hold:
+
+- they are approved in the dashboard (`approved_admins/{email}` with status
+  `approved`), so approving or promoting an admin is enough; no redeploy needed;
+- they are the hard-coded super admin;
+- their email is in `AWARDS_ADMIN_EMAILS` (comma-separated, set in Dokploy). This
+  path needs no Firestore read, so listed accounts keep working while Firestore is
+  unavailable. After changing it, redeploy `api`.
+
+Dashboard approvals are cached for 60 seconds per email, so a revoked admin loses
+access within a minute. The Dubai Summit sign-ups route uses the same check.
 
 ### Exporting votes from the admin panel
 
@@ -338,8 +346,8 @@ The Awards Voting Results panel has two Excel exports:
   browser from the data the panel already shows. No voter details.
 - **Export all votes with voter details**: one row per accepted vote (time,
   category, nominee, optional voter name and email). It calls
-  `GET /api/v1/admin/awards/votes`, which uses the same Firebase token and
-  `AWARDS_ADMIN_EMAILS` check as the results route and is never cached. The browser
+  `GET /api/v1/admin/awards/votes`, which uses the same admin check as the results
+  route and is never cached. The browser
   token hash is not included. Voters were told names and emails are kept private,
   so store the file securely.
 

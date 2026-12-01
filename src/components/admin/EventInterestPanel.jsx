@@ -34,7 +34,7 @@ function StatCard({ icon: Icon, label, value, hint }) {
 
 /**
  * Admin view of "register your interest" sign-ups for the ACBF Annual Summit
- * Dubai. Data comes from the API (SQLite); only AWARDS_ADMIN_EMAILS accounts
+ * Dubai. Data comes from the API (SQLite); only approved admins (or AWARDS_ADMIN_EMAILS accounts)
  * are served.
  */
 export default function EventInterestPanel() {
@@ -126,7 +126,7 @@ export default function EventInterestPanel() {
           <div>
             <p className="font-medium">{error}</p>
             <p className="mt-1 text-red-700">
-              Your login email must be listed in AWARDS_ADMIN_EMAILS to see registrations.
+              Only approved admins can see registrations. Ask the super admin to approve your account, then sign out and back in.
             </p>
           </div>
         </div>
