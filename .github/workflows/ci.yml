@@ -45,6 +45,7 @@ jobs:
           src/hooks/useAdminInvitations.js
           src/hooks/useEventInterest.js
           src/pages/DubaiSummit.jsx
+          functions/src/admin
           functions/src/notifications
           functions/src/api
           functions/src/awards
